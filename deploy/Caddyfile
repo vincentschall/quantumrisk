@@ -4,3 +4,6 @@
 	encode gzip
 	reverse_proxy game:8787
 }
+
+# Sites from other repos. A pattern that matches no file is only a warning.
+import /etc/caddy/sites/*.caddy

@@ -11,6 +11,16 @@ separately to GitHub Pages (`.github/workflows/pages.yml`).
 - `docker-compose.yml`: the `game` and `caddy` services. Both restart unless stopped.
 - `Caddyfile`: reverse proxy for `{$DOMAIN}`.
 
+## Other sites on the same VPS
+
+Caddy also serves sites from other repos (the private `server` repo, e.g.
+`upload.vincentschall.com`):
+
+- The Caddyfile imports `/etc/caddy/sites/*.caddy`, mounted from the host folder
+  `/srv/caddy-sites`. If that folder is empty or missing, only the game is served.
+- The compose network is named `web`, so other stacks can join it as an external network and
+  Caddy reaches their containers by name.
+
 ## Server settings (`../.env`, never committed)
 
 ```

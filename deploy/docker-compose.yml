@@ -25,6 +25,12 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+      # Extra sites from other repos (*.caddy files), e.g. the server repo's upload site.
+      - /srv/caddy-sites:/etc/caddy/sites:ro
+# A fixed network name, so containers from other compose projects can join it and Caddy reaches them.
+networks:
+  default:
+    name: web
 volumes:
   caddy-data:
   caddy-config:
