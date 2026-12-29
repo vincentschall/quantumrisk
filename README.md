@@ -18,3 +18,5 @@ New to the game? Start the **interactive tutorial** from the game's menu: about 
 moves that teach the board, battles, cards and superposition.
 
 📖 Full rules: [RULEBOOK.md](RULEBOOK.md)
+
+© 2026 Vincent Schall. All rights reserved.

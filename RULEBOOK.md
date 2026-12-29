@@ -56,8 +56,8 @@ QuantumRisk is a digital game. The game tracks all of the following:
   | Power | EPS 8-Pin, VRM, ATX 24-Pin, PCIe Power Cable | +3 |
 
   Connections inside a cluster are called **traces** and connections between clusters are called
-  **buses**. The Power cluster's cables run around the edge of the board. The full list of connections is in
-  [`design/map.md`](design/map.md).
+  **buses**. The Power cluster's cables run around the edge of the board. The map
+  shows every connection.
 
 - **Troops:** your armies, one colour per player. A sector shows two numbers:
   - **Real troops.** They are definitely there.
@@ -370,7 +370,7 @@ superposition is gone for good. If you measure it again, you get the same answer
 
 | In the game | In the quantum computer |
 |---|---|
-| Your stack is in Core 0 *or* Core 1 | One qubit: `|0⟩` = Core 0, `|1⟩` = Core 1 |
+| Your stack is in Core 0 *or* Core 1 | One qubit: `\|0⟩` = Core 0, `\|1⟩` = Core 1 |
 | You split a stack | The qubit is put into equal superposition with a **Hadamard gate (H)** |
 | Someone attacks a branch | The qubit is **measured** |
 | The stack appears in one sector | The qubit **collapsed** to 0 or 1 |

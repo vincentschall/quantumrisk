@@ -136,7 +136,7 @@ Docs: https://docs.mothquantum.com/docs/intro · API: `https://api.mothquantum.c
 ## Repo layout
 
 - `README.md`: short project page (title art, goal, links).
-- `RULEBOOK.md`: player rules.
+- `RULEBOOK.md`: player rules. `web/scripts/rulesPage.ts` renders it as the site's `/rules/` page.
 - `web/public/art/`: card and title art (WebP, served by the client and used in the docs).
 - `design/map.md`, `map.svg`, `map.yaml`: the map, as a description, a diagram and data.
 - `design/balance.md`: balance analysis and simulation evidence.

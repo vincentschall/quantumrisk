@@ -823,7 +823,7 @@ export const CHAPTERS: Chapter[] = [
             </ol>
             <p>
               Complete your secret mission before anyone else. Start a game against bots from the menu. The full rules are in the{" "}
-              <a href="https://github.com/vincentschall/quantumrisk/blob/main/RULEBOOK.md" target="_blank" rel="noreferrer">
+              <a href={`${import.meta.env.BASE_URL}rules/`} target="_blank" rel="noreferrer">
                 rulebook
               </a>
               .
