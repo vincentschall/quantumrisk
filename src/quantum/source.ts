@@ -83,21 +83,23 @@ export class QuantumSource implements RandomSource {
     return this.refilling;
   }
 
+  /** Buffer at least `minBits` more bits than now. */
   private async fetchFromProviders(minBits: number): Promise<void> {
+    const target = this.buffered + minBits;
     const timeout = this.opts.providerTimeoutMs ?? 60_000;
     for (const p of this.opts.providers) {
       try {
         const batch = await withTimeout(p.fetch(minBits), timeout, p.name);
         if (remaining(batch) > 0) {
           this.batches.push(batch);
-          if (this.buffered >= minBits) return;
+          if (this.buffered >= target) return;
         }
       } catch (e) {
         this.opts.onProviderError?.(p.name, e);
       }
     }
     // Final fallback, labelled as such in the log.
-    this.batches.push(await this.fallback.fetch(minBits - this.buffered));
+    this.batches.push(await this.fallback.fetch(Math.max(target - this.buffered, 1)));
   }
 }
 

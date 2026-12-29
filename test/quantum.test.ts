@@ -99,6 +99,15 @@ test("quantum source falls back to local crypto when every provider fails", asyn
   assert.equal(src.measurementSource, "local-crypto");
 });
 
+test("quantum source tops up a partly used buffer when every provider fails", async () => {
+  const down = { name: "down", fetch: async () => Promise.reject(new Error("offline")) };
+  const s = new QuantumSource({ providers: [down], lowWater: 0 });
+  await s.ready(64);
+  s.measure();
+  await s.ready(64);
+  assert.ok(s.buffered >= 64);
+});
+
 test("pool file hands out every bit exactly once", async () => {
   const dir = mkdtempSync(join(tmpdir(), "qr-pool-"));
   try {
