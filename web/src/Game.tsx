@@ -526,6 +526,9 @@ function Hand(props: {
   const p = view.players[seat]!;
   const cards = p.cards ?? [];
   const [peek, setPeek] = useState<Peek | null>(null);
+  // A played card is removed from under the mouse, so it never fires mouseleave: close the preview here.
+  const handKey = JSON.stringify([seat, cards, p.quantumCards]);
+  useEffect(() => setPeek(null), [handKey]);
   const hover = (pk: Peek) => ({ onMouseEnter: () => setPeek(pk), onMouseLeave: () => setPeek(null) });
   const isSet = (sel: number[]) => (p.sets ?? []).some((s) => s.length === sel.length && s.every((i) => sel.includes(i)));
   return (
