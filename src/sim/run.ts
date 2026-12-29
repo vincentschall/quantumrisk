@@ -91,6 +91,33 @@ for (const mode of ["missions", "domination"] as const) {
   }
 }
 
+// 8. Minimum attack 2: a sector with 3 troops can attack. Attackers against defenders shows who gains.
+for (const n of [2, 3, 4] as const)
+  for (const mode of ["missions", "domination"] as const)
+    for (const minAttack of [3, 2]) {
+      const c = cfg(n, { mode, minAttack });
+      const group = `min-attack-${n}p-${mode}`;
+      const name = `${n}p ${mode}, minimum attack ${minAttack}`;
+      const fill = (a: string, b: string) => Array.from({ length: n }, (_, i) => (i === 0 ? a : b));
+      add(group, `${name} · all greedy`, c, Array(n).fill("greedy"));
+      add(group, `${name} · all turtle`, c, Array(n).fill("turtle"));
+      add(group, `${name} · greedy vs turtle`, c, fill("greedy", "turtle"), true);
+      add(group, `${name} · quantum vs greedy`, c, fill("quantum", "greedy"), true);
+      add(group, `${name} · qturtle vs turtle`, c, fill("qturtle", "turtle"), true);
+    }
+
+// 9. Both changes together: minimum attack 2 and Forced Measurement before placing, against neither.
+for (const n of [2, 3, 4] as const)
+  for (const mode of ["missions", "domination"] as const)
+    for (const [rules, v, bot, plain] of [
+      ["neither", { minAttack: 3, forcedMeasurementFrom: "quantum" }, "fmLate", "fmLateNoSplit"],
+      ["both", { minAttack: 2, forcedMeasurementFrom: "reinforce" }, "fmEarly", "fmEarlyNoSplit"],
+    ] as const) {
+      const c = cfg(n, { mode, ...v });
+      add(`combined-${n}p-${mode}`, `${n}p ${mode}, ${rules} · all split`, c, Array(n).fill(bot));
+      add(`combined-${n}p-${mode}`, `${n}p ${mode}, ${rules} · one splits`, c, Array.from({ length: n }, (_, i) => (i === 0 ? bot : plain)), true);
+    }
+
 const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
 const results: (Summary & { group: string })[] = [];
 let lastGroup = "";

@@ -3,8 +3,8 @@
 Why the rule values are what they are, and the evidence behind them. The values themselves live in
 `RULEBOOK.md` and `src/engine/config.ts`.
 
-**Method:** heuristic bots play the full rules in the TypeScript engine (`npm run sim`), with 2,000
-games per configuration. A game counts as a timeout after 30 rounds.
+**Method:** heuristic bots play the full rules in the TypeScript engine (`npm run sim`), with at
+least 4,000 games per configuration. A game counts as a timeout after 30 rounds.
 - **greedy:** attacks whenever it can win and commits everything.
 - **turtle:** defends first and attacks rarely.
 - **quantum:** greedy, plus it splits.
@@ -17,12 +17,12 @@ variants, not exact human timings. Fair win rates are 50% (2 players), 33% (3) a
 
 | | Seat win % | Missions: median rounds (p10–p90) | Domination: median rounds (p10–p90) | Timeouts |
 |---|---|---|---|---|
-| 2p | 51 / 49 | 6 (3–10) | 8 (6–12) | 0% |
-| 3p | 34 / 35 / 32 | 5 (2–10) | 9 (6–15) | 0% |
-| 4p | 26 / 25 / 25 / 24 | 6 (3–12) | 10 (6–17) | 0% |
+| 2p | 52 / 48 | 5 (3–10) | 8 (5–12) | 0% |
+| 3p | 35 / 34 / 31 | 5 (2–10) | 9 (5–15) | 0% |
+| 4p | 25 / 27 / 24 / 24 | 5 (2–10) | 10 (6–16) | 0% |
 
-**Missions fit the 30-minute target:** 6 rounds × 4 players is 24 turns, about 25–30 minutes at
-about 1 minute per turn. Domination is the long mode, at 40+ minutes.
+**Missions fit the 30-minute target:** an average of 6 rounds × 4 players is 24 turns, about
+25–30 minutes at about 1 minute per turn. Domination is the long mode, at 40+ minutes.
 
 ## Cluster bonuses
 
@@ -49,8 +49,8 @@ games, because there were no stalemates to break. It only added big late-game sw
 
 | | Median rounds (fixed) | Median rounds (escalating) | Biggest set per game, avg (escalating) |
 |---|---|---|---|
-| 3p missions / domination | 5 / 9 | 5 / 9 | 8 / 21 troops |
-| 4p missions / domination | 6 / 10 | 6 / 10 | 11 / 31 troops |
+| 3p missions / domination | 5 / 9 | 5 / 9 | 7 / 19 troops |
+| 4p missions / domination | 5 / 10 | 5 / 10 | 10 / 29 troops |
 
 ## Starting deal
 
@@ -64,15 +64,15 @@ Seat win rates (missions, greedy bots):
 
 | Variant | 2p | 3p | 4p |
 |---|---|---|---|
-| **Current:** seat bonus 2p +0/+2, 3p +0/+1/+2, 4p none | **51 / 49** | **34 / 35 / 32** | **26 / 25 / 25 / 24** |
-| No seat bonus | 61 / 39 | 37 / 34 / 29 | 26 / 25 / 25 / 24 |
-| No seat bonus, no attacks in round 1 | 61 / 40 | 35 / 35 / 30 | 26 / 25 / 26 / 23 |
-| Seat bonus +0 / +2 / +4 / +6 | 51 / 49 | 32 / 34 / 35 | 20 / 22 / 26 / 32 |
+| **Current:** seat bonus 2p +0/+2, 3p +0/+1/+2, 4p none | **52 / 48** | **35 / 34 / 31** | **25 / 27 / 24 / 24** |
+| No seat bonus | 61 / 39 | 37 / 34 / 30 | 25 / 27 / 24 / 24 |
+| No seat bonus, no attacks in round 1 | 62 / 38 | 36 / 34 / 30 | 26 / 24 / 24 / 25 |
+| Seat bonus +0 / +2 / +4 / +6 | 52 / 48 | 32 / 33 / 35 | 19 / 21 / 27 / 33 |
 
 **Expansion needs 18 / 16 / 14 sectors** (2 / 3 / 4 players). Players start with 8 sectors in 2- and
 3-player games, so a flat target of 14 was too easy:
-- Half of all 2-player games were won by Expansion, with a median of round 2.
-- Games lasted 4 rounds instead of 6.
+- 2-player games lasted a median of 4 rounds instead of 5, and 10% ended in round 1.
+- Together with no seat bonus, the first player won 68% of 2-player games.
 
 ## Combat
 
@@ -83,10 +83,36 @@ Seat win rates (missions, greedy bots):
   Stronghold can never be emptied by a failed attack (N ≤ D + 1 means at most D − 1 losses).
 - **Probe rule:** an attack on a sector holding a quantum branch must commit at least the stack's
   size.
-  - Without it, a minimum attack of 3 into a defended sector would reveal any stack for a net cost of
-    about 1 troop (attacker −3, defender −2).
+  - Without it, a minimum attack of 2 into a defended sector would reveal any stack for a net cost of
+    about 1 troop (attacker −2, defender −1).
   - The bots never probe on purpose, because their all-in attacks always meet the minimum anyway.
     So this rule is untested by simulation.
+- **Minimum attack 2:** a sector with 3 troops can attack. Two attackers only ever beat a single
+  troop outside a Stronghold, so the change is small. Compared with a minimum of 3 (missions, greedy
+  bots, 20,000 games each):
+
+  | Minimum attack | Average rounds (2p / 3p / 4p) | Seat win % (4p) |
+  |---|---|---|
+  | **2 (current)** | 5.9 / 5.6 / 5.9 | 27 / 26 / 24 / 24 |
+  | 3 | 6.0 / 6.0 / 6.4 | 27 / 26 / 24 / 24 |
+
+  The cost is more very quick wins: with 3 or 4 players, 10% of missions games end by round 2.
+
+## Forced Measurement before placing troops
+
+The card can be played in Reinforce, so troops can be placed knowing the result. To value the timing,
+`src/sim/forcedTiming.ts` takes positions from bot games in which a player holds the card next to an
+enemy stack, and plays both orders out many times (measured with a minimum attack of 3):
+
+| Mode | Positions | Win chance: place first | Win chance: measure first | Gain (points) |
+|---|---|---|---|---|
+| 2p missions | 151 | 35.0% | 36.1% | +1.1 ± 0.3 |
+| 2p domination | 100 | 45.0% | 45.8% | +0.8 ± 0.3 |
+| 4p missions | 115 | 33.2% | 33.6% | +0.4 ± 0.5 |
+
+- It helps the attacker a little and doesn't change game length or seat win rates.
+- The bots win no more often with the card than without it, at either timing. Measuring also turns
+  the enemy's superposed troops into usable ones.
 
 ## Superposition
 
@@ -94,14 +120,14 @@ Win rates of a bot that splits against an otherwise identical bot that doesn't (
 
 | Line-up | **Split in Fortify, 1/turn (current)** | Split in Fortify, unlimited | Split in Quantum phase |
 |---|---|---|---|
-| 2p quantum vs greedy | 49% | 49% | 43% |
-| 4p quantum vs 3× greedy | 27% | 27% | 23% |
-| 2p qturtle vs turtle | 51 / 43 | 51 / 44 | 45 / 44 |
-| 4p 2× qturtle vs 2× turtle | 26 / 20 | 26 / 20 | 22 / 21 |
+| 2p quantum vs greedy | 49% | 49% | 45% |
+| 4p quantum vs 3× greedy | 26% | 26% | 24% |
+| 2p qturtle vs turtle | 48 / 45 | 49 / 45 | 43 / 45 |
+| 4p 2× qturtle vs 2× turtle | 26 / 20 | 26 / 20 | 21 / 21 |
 | Timeouts, 2p qturtle vs turtle | 6% | 6% | 12% |
 
 - **Splitting in Fortify** turns superposition into a real edge. You superpose troops that would
-  otherwise sit idle, and stalled defensive games are halved.
+  otherwise sit idle, and defensive games stall half as often as when splitting before attacking.
 - **Splitting before attacking** costs tempo and is a net disadvantage.
 - **One split per turn** plays the same as unlimited. It keeps the Extra Split card meaningful.
 

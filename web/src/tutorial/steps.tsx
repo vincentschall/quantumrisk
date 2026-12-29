@@ -313,7 +313,7 @@ export const CHAPTERS: Chapter[] = [
             <ul>
               <li>You attack from your sector into a connected enemy sector.</li>
               <li>
-                Attack with <b>at least 3</b> troops, and leave <b>at least 1</b> behind.
+                Attack with <b>at least 2</b> troops, and leave <b>at least 1</b> behind.
               </li>
               <li>
                 <b>More attackers than defenders wins.</b> Ties go to the defender.
@@ -501,13 +501,13 @@ export const CHAPTERS: Chapter[] = [
         title: "Quantum cards",
         body: () => (
           <>
-            <p>Quantum cards are played in your Quantum phase. They don't count toward the 5-card limit.</p>
+            <p>You play Quantum cards during your turn. They don't count toward the 5-card limit.</p>
             <ul>
               <li>
-                <Q>Forced Measurement</Q>: measure one of your opponent's quantum stacks right away.
+                <Q>Forced Measurement</Q>: measure one of your opponent's quantum stacks right away. Play it in the Reinforce phase, before you place your troops, or in the Quantum phase.
               </li>
               <li>
-                <Q>Extra Split</Q>: split one more time this turn.
+                <Q>Extra Split</Q>: split one more time this turn. Play it in the Quantum phase.
               </li>
             </ul>
             <p>Stacks? Splits? Time for the quantum part.</p>
@@ -788,7 +788,7 @@ export const CHAPTERS: Chapter[] = [
         body: () => (
           <ul className="tips">
             <li>A split threatens two places but defends only one. Use it to cover two borders when you can only afford one.</li>
-            <li>Against a stack, either attack with enough to win both ways, or measure it first with a Forced Measurement.</li>
+            <li>Against a stack, either attack with enough to win both ways, or measure it first with a Forced Measurement. Played before you place your troops, it also tells you where to put them.</li>
             <li>The probe rule makes big stacks expensive to test: an attacker must commit at least the stack's size.</li>
             <li>Measuring your own stack in the Quantum phase gets the troops back for this turn's attacks.</li>
             <li>Bonuses and sector counts only use normal troops: a branch never holds a sector on its own.</li>
@@ -809,7 +809,7 @@ export const CHAPTERS: Chapter[] = [
             <p>A turn, in short:</p>
             <ol>
               <li>
-                <b>Reinforce</b>: sectors ÷ 3 (at least 3), cluster bonuses, card sets.
+                <b>Reinforce</b>: sectors ÷ 3 (at least 3), cluster bonuses, card sets. You can already play Forced Measurement here.
               </li>
               <li>
                 <b>Quantum</b>: measure one of your stacks, play Quantum cards.

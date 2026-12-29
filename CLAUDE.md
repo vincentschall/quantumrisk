@@ -37,7 +37,9 @@ together.
   - single-card trades,
   - card escalation (it didn't shorten games and caused huge late swings),
   - the bluff reward (a card when an enemy attack on your stack fails),
-  - splitting in the Quantum phase (splitting there was a net disadvantage).
+  - splitting in the Quantum phase (splitting there was a net disadvantage),
+  - a minimum attack of 3, or Forced Measurement only after placing troops (playtesters wanted
+    attacks from 3 troops and the earlier card; simulation found no balance cost).
 - **Balance evidence** for the current numbers is in `design/balance.md`.
 - **Variant candidates:**
   - Quantum strike: attack from a branch, measured first.

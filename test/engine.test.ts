@@ -106,9 +106,15 @@ test("combat: stronghold counts +1, defender never loses its last troop", () => 
 test("combat: minimum attack and source must keep 1", () => {
   const g = arena({ "Core 0": 10 }, { "Core 1": 1 });
   g.endPhase();
-  assert.throws(() => g.attack("Core 0", "Core 1", 2), RuleError);
+  assert.throws(() => g.attack("Core 0", "Core 1", 1), RuleError);
   assert.throws(() => g.attack("Core 0", "Core 1", 10), RuleError);
   assert.throws(() => g.attack("Core 0", "NAND", 5), RuleError); // not adjacent
+  // A sector with 3 troops can attack with 2.
+  const small = arena({ "Core 0": 3 }, { "Core 1": 1 });
+  small.endPhase();
+  assert.equal(small.attack("Core 0", "Core 1", 2).won, true);
+  assert.equal(small.troops("Core 0"), 1);
+  assert.equal(small.troops("Core 1"), 1);
 });
 
 test("split: needs an owned chain, keeps 1 real troop, max one branch per sector", () => {
@@ -162,7 +168,7 @@ test("self-measure and forced measurement", () => {
   assert.equal(fm.sector, "NAND");
 });
 
-test("forced measurement during Reinforce only with the rule variant", () => {
+test("forced measurement can be played during Reinforce, unless the rule is limited to Quantum", () => {
   for (const from of ["quantum", "reinforce"] as const) {
     const g = arena({ "Core 0": 5 }, {}, [0], { forcedMeasurementFrom: from });
     g.phase = "reinforce";

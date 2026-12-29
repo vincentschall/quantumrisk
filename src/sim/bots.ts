@@ -218,7 +218,7 @@ class HeuristicBot implements Bot {
     while (g.players[me]!.quantumCards.includes("forcedMeasurement")) {
       const useful = (from: string, to: string) => {
         const strength = g.troops(from) + incoming - 1;
-        if (!this.style.forcedOnlyIfDecisive) return strength >= 3;
+        if (!this.style.forcedOnlyIfDecisive) return strength >= g.config.minAttack;
         const { best, worst } = defence(g, to);
         return strength >= g.config.minAttack && strength > best && strength <= worst;
       };

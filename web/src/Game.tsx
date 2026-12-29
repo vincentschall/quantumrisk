@@ -97,7 +97,8 @@ export function GameScreen({ view, map, act, inviteUrl, tutorial }: { view: Game
     let chosen: string[] = [];
     if (!canAct) return { selectable: sel, selected: chosen };
     const mine = Object.keys(view.sectors).filter((s) => owner(s) === me);
-    if (view.phase === "setup" || view.phase === "reinforce") mine.forEach((s) => sel.add(s));
+    if (tool.kind === "forced") view.stacks.filter((st) => st.owner !== me).forEach((st) => st.branches.forEach((b) => sel.add(b)));
+    else if (view.phase === "setup" || view.phase === "reinforce") mine.forEach((s) => sel.add(s));
     else if (tool.kind === "attack") {
       if (!tool.from) mine.filter((s) => troops(s) > view.minAttack).forEach((s) => sel.add(s));
       else {
@@ -120,8 +121,7 @@ export function GameScreen({ view, map, act, inviteUrl, tutorial }: { view: Game
         reachableOwned(view, geo, tool.source, me).forEach((s) => stacksAt(view, s).length === 0 && sel.add(s));
         tool.branches.forEach((b) => sel.add(b));
       }
-    } else if (tool.kind === "forced") view.stacks.filter((st) => st.owner !== me).forEach((st) => st.branches.forEach((b) => sel.add(b)));
-    else if (view.phase === "quantum") view.stacks.filter((st) => st.owner === me).forEach((st) => st.branches.forEach((b) => sel.add(b)));
+    } else if (view.phase === "quantum") view.stacks.filter((st) => st.owner === me).forEach((st) => st.branches.forEach((b) => sel.add(b)));
     return { selectable: sel, selected: chosen };
   }, [view, tool, canAct, geo]);
 
@@ -129,6 +129,14 @@ export function GameScreen({ view, map, act, inviteUrl, tutorial }: { view: Game
     e.preventDefault();
     if (!canAct || !selectable.has(s)) return;
     const remove = e.type === "contextmenu";
+    if (tool.kind === "forced") {
+      const st = stacksAt(view, s).find((x) => x.owner !== me);
+      if (st) {
+        act({ type: "forcedMeasurement", stack: st.id });
+        setTool({ kind: "none" });
+      }
+      return;
+    }
     if (view.phase === "setup" || view.phase === "reinforce") {
       setPending((p) => {
         const cur = p[s] ?? 0;
@@ -152,12 +160,6 @@ export function GameScreen({ view, map, act, inviteUrl, tutorial }: { view: Game
       if (!tool.source) setTool({ kind: "split", source: s, branches: [], size: Math.max(1, Math.floor((troops(s) - 1) / 2)) });
       else if (tool.branches.includes(s)) setTool({ ...tool, branches: tool.branches.filter((b) => b !== s) });
       else if (tool.branches.length < 2) setTool({ ...tool, branches: [...tool.branches, s] });
-    } else if (tool.kind === "forced") {
-      const st = stacksAt(view, s).find((x) => x.owner !== me);
-      if (st) {
-        act({ type: "forcedMeasurement", stack: st.id });
-        setTool({ kind: "none" });
-      }
     } else if (view.phase === "quantum") {
       const st = stacksAt(view, s).find((x) => x.owner === me);
       if (st && !view.quantumActionUsed) act({ type: "selfMeasure", stack: st.id });
@@ -230,7 +232,7 @@ export function GameScreen({ view, map, act, inviteUrl, tutorial }: { view: Game
         </section>
 
         {privateSeat !== null && (
-          <Hand view={view} seat={privateSeat} canTrade={canAct && view.phase === "reinforce"} tradeSel={tradeSel} setTradeSel={setTradeSel} act={act} canPlay={canAct && view.phase === "quantum"} setTool={setTool} />
+          <Hand view={view} seat={privateSeat} canTrade={canAct && view.phase === "reinforce"} tradeSel={tradeSel} setTradeSel={setTradeSel} act={act} canPlay={canAct} setTool={setTool} />
         )}
 
         {view.players.some((p) => p.open) && (
@@ -263,6 +265,16 @@ function TurnControls(props: {
   const me = view.current;
   const pl = view.players[me]!;
   const troops = (s: string) => view.sectors[s]?.troops ?? 0;
+
+  if (tool.kind === "forced")
+    return (
+      <div className="controls">
+        <p className="hint quantum">Click a sector holding an enemy branch to measure that stack.</p>
+        <div className="row">
+          <button onClick={() => setTool({ kind: "none" })}>Cancel</button>
+        </div>
+      </div>
+    );
 
   if (view.phase === "setup" || view.phase === "reinforce") {
     const mustTrade = view.phase === "reinforce" && (pl.cards?.length ?? 0) >= view.handLimit;
@@ -304,13 +316,9 @@ function TurnControls(props: {
 
   if (view.phase === "quantum") {
     const mine = view.stacks.filter((s) => s.owner === me);
-    const enemy = view.stacks.filter((s) => s.owner !== me);
     return (
       <div className="controls">
         <p className="hint">Optional. Self-measure one of your stacks (click one of its sectors), or play Quantum cards from your hand.</p>
-        {tool.kind === "forced" && (
-          <p className="hint quantum">Click a sector holding an enemy branch to measure that stack. {enemy.length === 0 && "(No enemy stacks.)"}</p>
-        )}
         <ul className="stacks">
           {mine.map((st) => (
             <li key={st.id}>
@@ -322,7 +330,6 @@ function TurnControls(props: {
           ))}
         </ul>
         <div className="row">
-          {tool.kind === "forced" && <button onClick={() => setTool({ kind: "none" })}>Cancel</button>}
           <button className="primary" onClick={() => act({ type: "endPhase" })}>
             Continue to Attack →
           </button>
@@ -581,7 +588,11 @@ function Hand(props: {
         {(p.quantumCards ?? []).length === 0 && <p className="muted small">Trade a set of sector cards to get one.</p>}
         {(p.quantumCards ?? []).map((q, i) => {
           // Not `disabled`: disabled buttons get no hover events, and the preview must always open.
-          const playable = canPlay && (q !== "forcedMeasurement" || view.stacks.some((s) => s.owner !== seat));
+          const playable =
+            canPlay &&
+            (q === "forcedMeasurement"
+              ? (view.phase === "reinforce" || view.phase === "quantum") && view.stacks.some((s) => s.owner !== seat)
+              : view.phase === "quantum");
           return (
           <button
             key={i}
@@ -646,14 +657,14 @@ const QUANTUM_PEEK: Record<string, Peek> = {
     art: "forced-measurement",
     color: QUANTUM,
     title: "Forced Measurement",
-    effect: "Quantum phase: measure any enemy quantum stack now, then plan your attacks knowing where it is.",
+    effect: "Reinforce or Quantum phase: measure any enemy quantum stack now. Play it before you place your troops to know where they are needed.",
     fact: "Measuring a superposition forces it into one definite result, and after that the superposition is gone. Measuring again gives the same answer.",
   },
   extraSplit: {
     art: "extra-split",
     color: QUANTUM,
     title: "Extra Split",
-    effect: "Allows one more split in this turn's Fortify phase.",
+    effect: "Quantum phase: allows one more split in this turn's Fortify phase.",
     fact: "A beam splitter sends a single photon into two paths at once. Until it is detected, it is in a superposition of both paths, not secretly in one of them.",
   },
 };

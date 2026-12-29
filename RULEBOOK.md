@@ -142,6 +142,9 @@ You get new real troops:
 
 Place all of these troops on sectors you control.
 
+You may also play **Forced Measurement** cards in this phase (see [§8.3](#83-quantum-cards)), for
+example before you place your troops, so you know where they are needed.
+
 ### Phase 2: Quantum
 
 Both are optional:
@@ -171,10 +174,10 @@ Both are optional, in any order:
 
 1. Choose a **source** sector you control and an **adjacent** enemy (or neutral) **target** sector.
 2. Choose how many real troops to commit: **N**. Then:
-   - N must be **at least 3** (the *minimum attack size*).
+   - N must be **at least 2** (the *minimum attack size*).
    - If the target holds a quantum branch, N must also be **at least the size of that quantum
      stack**. Measuring a big stack costs a big commitment.
-   - The source must keep **at least 1 real troop**, so you need at least 4 real troops in a sector
+   - The source must keep **at least 1 real troop**, so you need at least 3 real troops in a sector
      to attack from it.
    - Only **real** troops can attack. A quantum branch on your source sector doesn't count.
 3. If the target holds a quantum branch, it is **measured now** (see [§7.3](#73-measurement)).
@@ -315,11 +318,12 @@ show no sector.
 ### 8.3 Quantum cards
 
 Quantum cards are kept in hand, and you can hold them on top of the 5-card hand limit. You may play
-any number during your Quantum phase, in addition to your self-measurement.
+any number per turn, in addition to your self-measurement: **Forced Measurement** in your Reinforce or
+Quantum phase, **Extra Split** in your Quantum phase.
 
 | Card | Effect | Copies |
 |---|---|---|
-| **Forced Measurement** | Measure any **enemy** quantum stack right now. Plan your attacks after you see the result. | 6 |
+| **Forced Measurement** | Measure any **enemy** quantum stack right now. Play it before you place your troops, or later, before you attack. | 6 |
 | **Extra Split** | Do one extra split in this turn's Fortify phase. | 4 |
 
 | <img src="web/public/art/forced-measurement.webp" width="120" alt="Forced Measurement"> | <img src="web/public/art/extra-split.webp" width="120" alt="Extra Split"> |
