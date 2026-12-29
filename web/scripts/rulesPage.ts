@@ -52,7 +52,7 @@ export function renderRulesPage(): string {
     <main>
       <nav><a href="../">← Back to the game</a></nav>
       ${body}
-      <footer><a href="../">Back to the game</a> · <a href="https://vincentschall.com/impressum/">Impressum</a></footer>
+      <footer><a href="../">Back to the game</a> · <a href="https://vincentschall.com/impressum/">Impressum</a> · <a href="https://vincentschall.com/datenschutz/">Privacy</a></footer>
     </main>
   </body>
 </html>

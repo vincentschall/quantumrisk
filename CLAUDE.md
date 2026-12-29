@@ -166,8 +166,8 @@ Docs: https://docs.mothquantum.com/docs/intro · API: `https://api.mothquantum.c
      8. Personal site (`../vincentschall.github.io`) ✓: the old React site is removed, and the page
         links to `/quantumrisk/`.
    - **Impressum** ✓ at `vincentschall.com/impressum/` (personal site repo), linked from the lobby
-     footer. **Open:** a short privacy notice (GitHub Pages logs IPs; the game server keeps IPs only
-     in memory for the abuse limits; seat tokens in localStorage; no cookies or tracking).
+     footer. **Privacy notice** ✓ at `vincentschall.com/datenschutz/` (same repo and footer). Update it
+     when the client or server starts to store, log or send anything new.
    - **Known limitation:** games live in memory, so a server restart or redeploy ends running
      games. Fine for a first version.
 8. Card art ✓; human playtests
