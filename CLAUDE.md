@@ -4,12 +4,14 @@ A **digital** territorial-conquest game for **2–4 players** in about **30 minu
 shaped like a **computer mainboard**. It is inspired by classic dice-based conquest games, but
 **combat is deterministic and quantum superposition is the only source of uncertainty**. Players
 put troops into a 50/50 superposition across two sectors, and an attack *measures* them. The
-measurements come from quantum circuits run on the **Moth Quantum platform**. The game will be
-browser-hosted on its own domain.
+measurements come from quantum circuits run on the **Moth Quantum platform**. It is live at
+`vincentschall.com/quantumrisk/`.
 
 **Source of truth:** `RULEBOOK.md` defines the rules, and `src/engine/config.ts` (`DEFAULT_CONFIG`)
-must match it exactly. When a rule changes, update the rulebook, the engine defaults and the tests
-together.
+must match it exactly. When a rule changes, update the rulebook, the engine defaults, the tests, the
+tutorial texts (`web/src/tutorial/steps.tsx`), the card and hint texts (`web/src/Game.tsx`) and the
+numbers in `design/balance.md` together. Then push and redeploy the game server: a push only updates
+the web client, and the server runs its own copy of the rules.
 
 ## Design principles
 
@@ -124,6 +126,8 @@ Docs: https://docs.mothquantum.com/docs/intro · API: `https://api.mothquantum.c
   `createHybridSource`, and the
   `npm run moth` CLI (`check`, `pool`, `fill`, `game`).
 - `src/sim/`: heuristic bots and the experiment runner. The game server uses the same bots.
+  `forcedTiming.ts` compares two orders of play by playing real positions out many times. Use that
+  approach when the bots are too simple to show a difference in win rates.
 - `src/server/`: the game server. `protocol.ts` (message and view types, shared with the web
   client), `view.ts` (per-seat views and action dispatch; pure, also used by the tutorial),
   `room.ts` (one game: seats, bot driver that replays bot turns event by event), `limits.ts`
@@ -144,37 +148,25 @@ Docs: https://docs.mothquantum.com/docs/intro · API: `https://api.mothquantum.c
 - `design/balance.md`: balance analysis and simulation evidence.
 - `src/`, `web/`, `test/`: code.
 - `Dockerfile`, `tsconfig.server.json`, `deploy/`: production packaging for the game server.
+- `LICENSE`: all rights reserved. The repo is public, but the project is not open source. The site must
+  not link to the repo.
 
-## Roadmap
+## Live setup
 
-1. Rules design ✓
-2. Map design ✓
-3. Balancing ✓ in simulation. Superposition still needs to be validated in human playtests.
-4. Moth integration ✓
-5. Tech stack decision ✓
-6. Playable prototype ✓ (local: hot-seat, invite links, bots)
-7. **Deploy** ← *next*. GitHub Pages is already enabled for the repo (build type: workflow) and
-   serves at `vincentschall.com/quantumrisk/`. The Strato VPS (VPS Linux S) is activated and ready to install.
-   - **Before the server ✓:** Docker packaging with Caddy (`deploy/`), abuse limits and the daily
-     Moth credit budget, the server-offline message in the lobby, the footer link and the
-     link-preview tags. The compiled server is smoke-tested. The Docker image itself is not yet
-     tested: Vincent's user isn't in the `docker` group, so run `DOMAIN=localhost docker compose up
-     --build` in `deploy/` with sudo, or add the user to the group first.
-   - **Server day:**
-     5. VPS ✓: Ubuntu 24.04 at 87.106.130.184, user `vincent` with key-only SSH (no root login),
-        ufw (22/80/443), Docker, the repo in `/opt/quantumrisk`, the Moth key and the bit pool.
-     6. DNS ✓: A record `play` → VPS IP at Strato. `/health` answers over HTTPS.
-     7. Pages workflow: deploys on every push to `main`; run it once and play a test game.
-     8. Personal site (`../vincentschall.github.io`) ✓: the old React site is removed, and the page
-        links to `/quantumrisk/`.
-   - **Impressum** ✓ at `vincentschall.com/impressum/` (personal site repo), linked from the lobby
-     footer. **Privacy notice** ✓ at `vincentschall.com/datenschutz/` (same repo and footer). Update it
-     when the client or server starts to store, log or send anything new.
-   - **Known limitation:** games live in memory, so a server restart or redeploy ends running
-     games. Fine for a first version.
-8. Card art ✓; human playtests
-9. Interactive tutorial ✓
-10. Expansions (see variant candidates)
+- **Web client:** every push to `main` runs the tests and deploys to GitHub Pages.
+- **Game server:** Ubuntu 24.04 VPS at Strato, user `vincent` with key-only SSH, ufw (22/80/443), the
+  repo in `/opt/quantumrisk`. DNS: A record `play` at Strato.
+  - Redeploy: `git pull --ff-only`, then `docker compose up -d --build` in `deploy/` (no sudo needed).
+  - Games live in memory, so a restart ends running games: check that `/health` shows `"rooms":0`
+    first.
+- **Legal pages** are in the personal site repo (`../vincentschall.github.io`) and linked from the
+  lobby and rules page footers: Impressum at `/impressum/`, privacy notice at `/datenschutz/`. Update
+  the privacy notice when the client or server starts to store, log or send anything new.
+
+## Next
+
+1. More human playtests, above all of superposition (questions in `design/balance.md`).
+2. Expansions (see variant candidates).
 
 ## Working agreements
 
