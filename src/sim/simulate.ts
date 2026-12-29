@@ -11,6 +11,10 @@ export interface GameResult {
   measurements: number;
   attacks: number;
   gambles: number;
+  /** Forced Measurements played. */
+  forced: number;
+  /** Per seat: turns with a Forced Measurement, and sectors conquered in those turns. */
+  forcedTurns: { turns: number; conquests: number }[];
   maxSetValue: number;
   errors: string[];
   log: LogEvent[];
@@ -63,6 +67,25 @@ export function playGame(config: GameConfig, map: GameMap, bots: string[], seed:
     const prev = g.log[i - 1]!;
     if (e.type === "attack" && prev.type === "measure" && prev.cause === "attack") gambles++;
   }
+  let forced = 0;
+  const forcedTurns = bots.map(() => ({ turns: 0, conquests: 0 }));
+  let turn = { player: -1, forced: false, conquests: 0 };
+  const closeTurn = () => {
+    const t = forcedTurns[turn.player];
+    if (!t || !turn.forced) return;
+    t.turns++;
+    t.conquests += turn.conquests;
+  };
+  for (const e of g.log) {
+    if (e.type === "turnStart") {
+      closeTurn();
+      turn = { player: e.player, forced: false, conquests: 0 };
+    } else if (e.type === "measure" && e.cause === "forcedMeasurement") {
+      forced++;
+      turn.forced = true;
+    } else if (e.type === "attack" && e.won) turn.conquests++;
+  }
+  closeTurn();
   const win = g.log.find((e) => e.type === "win");
   return {
     winner: g.winner,
@@ -74,6 +97,8 @@ export function playGame(config: GameConfig, map: GameMap, bots: string[], seed:
     measurements,
     attacks,
     gambles,
+    forced,
+    forcedTurns,
     maxSetValue,
     errors,
     log: g.log,
@@ -88,7 +113,9 @@ export interface Summary {
   seatWinRate: number[];
   botWinRate: Record<string, number>;
   missionWins: number;
-  perGame: { trades: number; splits: number; measurements: number; attacks: number; maxSetValue: number };
+  perGame: { trades: number; splits: number; measurements: number; attacks: number; gambles: number; forced: number; maxSetValue: number };
+  /** Sectors conquered per turn in which the bot played Forced Measurement. */
+  conquestsPerForcedTurn: Record<string, number>;
   errors: number;
   sampleErrors: string[];
 }
@@ -105,12 +132,18 @@ export function runBatch(label: string, config: GameConfig, map: GameMap, bots: 
   const seatWins = new Array(n).fill(0);
   const botWins: Record<string, number> = {};
   const botSeats: Record<string, number> = {};
+  const forcedTurns: Record<string, { turns: number; conquests: number }> = {};
   for (let i = 0; i < games; i++) {
     const shift = opts.rotate ? i % n : 0;
     const lineup = bots.map((_, s) => bots[(s + shift) % n]!);
     for (const b of lineup) botSeats[b] = (botSeats[b] ?? 0) + 1;
     const r = playGame(config, map, lineup, seed0 + i * 7919, maxRounds);
     results.push(r);
+    r.forcedTurns.forEach((t, s) => {
+      const f = (forcedTurns[lineup[s]!] ??= { turns: 0, conquests: 0 });
+      f.turns += t.turns;
+      f.conquests += t.conquests;
+    });
     if (r.winner !== null && r.winner >= 0) {
       seatWins[r.winner]++;
       botWins[r.winnerBot!] = (botWins[r.winnerBot!] ?? 0) + 1;
@@ -137,8 +170,11 @@ export function runBatch(label: string, config: GameConfig, map: GameMap, bots: 
       splits: avg((r) => r.splits),
       measurements: avg((r) => r.measurements),
       attacks: avg((r) => r.attacks),
+      gambles: avg((r) => r.gambles),
+      forced: avg((r) => r.forced),
       maxSetValue: avg((r) => r.maxSetValue),
     },
+    conquestsPerForcedTurn: Object.fromEntries(Object.entries(forcedTurns).filter(([, t]) => t.turns).map(([b, t]) => [b, t.conquests / t.turns])),
     errors: errs.length,
     sampleErrors: [...new Set(errs)].slice(0, 5),
   };

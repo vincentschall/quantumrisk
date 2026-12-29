@@ -20,6 +20,12 @@ interface Style {
   opportunisticAttacks: number;
   /** Use splits / self-measure / quantum cards. */
   quantum: boolean;
+  /** With `quantum`: play cards but never split. */
+  noSplits?: boolean;
+  /** When to play Forced Measurement: "late" (default) in the Quantum phase, "early" before placing troops. */
+  forced?: "early" | "late" | "never";
+  /** Play it only when the result decides whether an attack can win, not on any nearby stack. */
+  forcedOnlyIfDecisive?: boolean;
   /** Share of reinforcements spread over threatened borders before staging an attack. */
   defensiveShare: number;
   /** "half": split half of the biggest stack; "interior": superpose idle interior troops over two borders. */
@@ -30,6 +36,12 @@ export const STYLES: Record<string, Style> = {
   greedy: { name: "greedy", allIn: true, gamble: true, opportunisticAttacks: 99, quantum: false, defensiveShare: 0 },
   turtle: { name: "turtle", allIn: false, gamble: false, opportunisticAttacks: 1, quantum: false, defensiveShare: 0.6 },
   quantum: { name: "quantum", allIn: true, gamble: true, opportunisticAttacks: 99, quantum: true, defensiveShare: 0, splitMode: "half" },
+  // "quantum" with a purposeful Forced Measurement, for testing when the card should be playable.
+  fmNever: { name: "fmNever", allIn: true, gamble: true, opportunisticAttacks: 99, quantum: true, defensiveShare: 0, splitMode: "half", forced: "never" },
+  fmLate: { name: "fmLate", allIn: true, gamble: true, opportunisticAttacks: 99, quantum: true, defensiveShare: 0, splitMode: "half", forced: "late", forcedOnlyIfDecisive: true },
+  fmEarly: { name: "fmEarly", allIn: true, gamble: true, opportunisticAttacks: 99, quantum: true, defensiveShare: 0, splitMode: "half", forced: "early", forcedOnlyIfDecisive: true },
+  fmLateNoSplit: { name: "fmLateNoSplit", allIn: true, gamble: true, opportunisticAttacks: 99, quantum: true, defensiveShare: 0, splitMode: "half", forced: "late", forcedOnlyIfDecisive: true, noSplits: true },
+  fmEarlyNoSplit: { name: "fmEarlyNoSplit", allIn: true, gamble: true, opportunisticAttacks: 99, quantum: true, defensiveShare: 0, splitMode: "half", forced: "early", forcedOnlyIfDecisive: true, noSplits: true },
   qturtle: { name: "qturtle", allIn: false, gamble: false, opportunisticAttacks: 1, quantum: true, defensiveShare: 0.6, splitMode: "interior" },
 };
 
@@ -170,6 +182,10 @@ class HeuristicBot implements Bot {
       g.tradeSet(sets[0] as [number, number, number]);
       if (g.isOver) return;
     }
+    if (this.style.forced === "early") {
+      this.playForced(g, me, g.reinforcementsLeft);
+      if (g.isOver) return;
+    }
     let left = g.reinforcementsLeft;
     const placements: Record<string, number> = {};
     const add = (s: string, n: number) => {
@@ -194,17 +210,29 @@ class HeuristicBot implements Bot {
     g.place(placements);
   }
 
-  private quantumPhase(g: Game, me: PlayerId): void {
-    const pl = g.players[me]!;
-    // Forced Measurement on enemy stacks next to our sectors removes uncertainty before attacking.
-    while (pl.quantumCards.includes("forcedMeasurement")) {
-      const target = g.stacks.find(
-        (st) => st.owner !== me && st.branches.some((b) => g.neighbors(b).some((n) => g.owner(n) === me && g.troops(n) > 3)),
-      );
-      if (!target) break;
+  /**
+   * Forced Measurement on enemy stacks next to our sectors removes uncertainty before attacking.
+   * `incoming`: troops still to be placed, which could make any of our sectors strong enough to attack.
+   */
+  private playForced(g: Game, me: PlayerId, incoming: number): void {
+    while (g.players[me]!.quantumCards.includes("forcedMeasurement")) {
+      const useful = (from: string, to: string) => {
+        const strength = g.troops(from) + incoming - 1;
+        if (!this.style.forcedOnlyIfDecisive) return strength >= 3;
+        const { best, worst } = defence(g, to);
+        return strength >= g.config.minAttack && strength > best && strength <= worst;
+      };
+      const target = g.stacks.find((st) => st.owner !== me && st.branches.some((b) => g.neighbors(b).some((n) => g.owner(n) === me && useful(n, b))));
+      if (!target) return;
       g.playForcedMeasurement(target.id);
       if (g.isOver) return;
     }
+  }
+
+  private quantumPhase(g: Game, me: PlayerId): void {
+    const pl = g.players[me]!;
+    if (this.style.forced !== "never") this.playForced(g, me, 0);
+    if (g.isOver) return;
     if (pl.quantumCards.includes("extraSplit")) g.playExtraSplit();
 
     // Self-measure a stack that no longer protects anything.
@@ -214,7 +242,7 @@ class HeuristicBot implements Bot {
       if (g.isOver) return;
     }
 
-    while (g.config.splitPhase === "quantum" && g.canSplit()) {
+    while (!this.style.noSplits && g.config.splitPhase === "quantum" && g.canSplit()) {
       const borders = g
         .ownedSectors(me)
         .filter((s) => g.stacksAt(s).length === 0 && threat(g, s, me) > 0)
@@ -304,7 +332,7 @@ class HeuristicBot implements Bot {
   }
 
   private fortifyPhase(g: Game, me: PlayerId): void {
-    if (this.style.quantum && g.config.splitPhase === "fortify") this.fortifySplits(g, me);
+    if (this.style.quantum && !this.style.noSplits && g.config.splitPhase === "fortify") this.fortifySplits(g, me);
     if (g.isOver) return;
     const owned = g.ownedSectors(me);
     const interior = owned.filter((s) => enemyNeighbors(g, s, me).length === 0 && g.troops(s) > 1);

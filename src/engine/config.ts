@@ -28,6 +28,12 @@ export interface GameConfig {
   photonCards: number;
   quantumDeck: { forcedMeasurement: number; extraSplit: number };
 
+  /**
+   * When Forced Measurement can be played. "quantum": in the Quantum phase, after placing troops.
+   * "reinforce": also during Reinforce, so troops can be placed knowing the result.
+   */
+  forcedMeasurementFrom: "quantum" | "reinforce";
+
   /** Forbid attacks during round 1 (first-player compensation). */
   noAttacksFirstRound: boolean;
 
@@ -64,6 +70,7 @@ export const DEFAULT_CONFIG: Omit<GameConfig, "numPlayers"> = {
   handLimit: 5,
   photonCards: 2,
   quantumDeck: { forcedMeasurement: 6, extraSplit: 4 },
+  forcedMeasurementFrom: "quantum",
   noAttacksFirstRound: false,
   splitPhase: "fortify",
   splitsPerTurn: 1,

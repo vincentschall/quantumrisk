@@ -162,6 +162,17 @@ test("self-measure and forced measurement", () => {
   assert.equal(fm.sector, "NAND");
 });
 
+test("forced measurement during Reinforce only with the rule variant", () => {
+  for (const from of ["quantum", "reinforce"] as const) {
+    const g = arena({ "Core 0": 5 }, {}, [0], { forcedMeasurementFrom: from });
+    g.phase = "reinforce";
+    g.stacks.push({ id: 50, owner: 1, size: 4, branches: ["NAND", "DRAM Cache"] });
+    g.players[0]!.quantumCards.push("forcedMeasurement");
+    if (from === "quantum") assert.throws(() => g.playForcedMeasurement(50), RuleError);
+    else assert.equal(g.playForcedMeasurement(50).sector, "NAND");
+  }
+});
+
 test("cards: set kinds, owned-sector bonus, escalation", () => {
   assert.equal(setKind([{ sector: null, particle: "proton" }, { sector: null, particle: "neutron" }, { sector: null, particle: "electron" }]), "fullAtom");
   assert.equal(setKind([{ sector: null, particle: "proton" }, { sector: null, particle: "proton" }, { sector: null, particle: "photon" }]), "threeOfAKind");

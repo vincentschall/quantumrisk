@@ -344,7 +344,7 @@ export class Game {
   }
 
   playForcedMeasurement(stackId: number): Measurement {
-    this.requirePhase("quantum");
+    if (!(this.config.forcedMeasurementFrom === "reinforce" && this.phase === "reinforce")) this.requirePhase("quantum");
     const st = this.findStack(stackId);
     if (st.owner === this.current) throw new RuleError("Forced Measurement targets an enemy stack");
     this.useQuantumCard("forcedMeasurement");
