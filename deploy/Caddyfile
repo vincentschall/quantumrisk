@@ -2,6 +2,8 @@
 # local test (Caddy's own local certificate).
 {$DOMAIN} {
 	encode gzip
+	# People who open the bare domain get the web client. Only the exact path / is redirected.
+	redir / https://vincentschall.com/quantumrisk/ permanent
 	reverse_proxy game:8787
 }
 
